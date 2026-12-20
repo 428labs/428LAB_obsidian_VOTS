@@ -28,6 +28,7 @@
   height: 8px;
   border-radius: 50%;
   background: currentColor;
+  opacity: var(--vos-opacity, 1);
 }
 .vos-root .vos-dot.is-on,
 .vos-root .vos-dot.is-on + span {
@@ -35,7 +36,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .vos-root .vos-dot {
-    opacity: 1 !important;
+    opacity: 1;
   }
 }
 .vos-root :is(.vos-transport, .vos-actions, .vos-choices) {
@@ -128,7 +129,7 @@
   letter-spacing: 0.025em;
   padding-top: 12px;
 }
-.vos-root .vos-dot { opacity: var(--vos-opacity, 1); }
+
 .vos-root .vos-btn { white-space: normal; height: auto; overflow-wrap: anywhere; }
 .vos-root .vos-choices .vos-btn { min-height: 40px; }
 .vos-root .vos-title { overflow-wrap: anywhere; }

@@ -45,15 +45,23 @@ No network requests, telemetry or note access. Controls are saved through the Ob
 
 ## Build from source
 
-Use Zig 0.13.0 and Node.js 22 or newer. From the repository root run the following in a POSIX shell or Git Bash.
+With Node.js 22 and npm, run the following from the repository root. No external npm dependencies are required.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+The build writes main.js at the repository root and copies the release files to dist/. It uses the checked-in WebAssembly module. GitHub Actions independently recompiles the C++ source with Zig 0.13.0 and compares the binaries before releasing. To rebuild the module locally, use Git Bash or a POSIX shell.
 
 ```sh
 zig c++ -target wasm32-freestanding -O3 -s -fwrapv -nostdlib -Wl,--no-entry -Wl,--export=render -Wl,--export=init -Wl,--export-memory engine/vots.cpp -o engine/vots.wasm
-node build.mjs
-node test.mjs
+npm run build
+npm test
 ```
 
-The three release files appear in `dist/`. The tests cover the focus mixer and all three endings.
+Pushing a numeric release tag matching the manifest version runs the release workflow and generates GitHub attestations for all three files. The tests cover the focus mixer and all three endings.
 
 ## Credits
 

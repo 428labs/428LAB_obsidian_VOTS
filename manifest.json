@@ -1,7 +1,7 @@
 {
   "id": "voice-of-starship",
   "name": "Voice of the Starship",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.5.0",
   "description": "Generate ambient noise offline and time focus sessions with three audio endings.",
   "author": "428LAB",

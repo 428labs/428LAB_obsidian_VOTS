@@ -1,5 +1,5 @@
 dist/
-engine/*.wasm
+/main.js
 engine/*.o
 node_modules/
 data.json
