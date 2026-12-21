@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 24px 10px 20px;
+  font-weight: 400;
   font-size: 0.8em;
   color: var(--text-muted);
 }
@@ -39,13 +39,11 @@
     opacity: 1;
   }
 }
-.vos-root :is(.vos-transport, .vos-actions, .vos-choices) {
+.vos-root :is(.vos-transport, .vos-choices) {
   display: flex;
   gap: 8px;
 }
-.vos-root .vos-actions[hidden] {
-  display: none;
-}
+
 .vos-root .vos-btn {
   font-family: inherit;
   flex: 1;
@@ -61,7 +59,7 @@
   display: block;
   margin-top: 18px;
 }
-.vos-root :is(.vos-row, .vos-footer) {
+.vos-root :is(.vos-row, .vos-header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -80,7 +78,7 @@
   margin: 16px 0 0;
 }
 .vos-root .vos-focus {
-  margin: 28px 0;
+  margin: 22px 0 0;
   border-top: 1px solid var(--background-modifier-border);
   padding-top: 18px;
 }
@@ -113,21 +111,25 @@
   color: var(--text-normal);
   opacity: 1;
 }
-.vos-root .vos-actions {
-  flex-wrap: wrap;
+.vos-root > button.vos-btn {
+  flex: none;
+  width: 100%;
 }
-.vos-root .vos-actions button {
-  flex: 1 1 112px;
-}
-.vos-root .vos-actions button:first-child {
+.vos-root > button.vos-btn.is-break {
   color: var(--vos-green);
 }
-.vos-root .vos-footer {
-  margin-top: auto;
+.vos-root .vos-header {
+  align-items: flex-start;
+}
+.vos-root .vos-credits {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  margin-left: auto;
   color: var(--text-muted);
   font-size: 0.72em;
   letter-spacing: 0.025em;
-  padding-top: 12px;
+
 }
 
 .vos-root .vos-btn { white-space: normal; height: auto; overflow-wrap: anywhere; }

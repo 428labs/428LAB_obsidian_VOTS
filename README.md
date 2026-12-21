@@ -4,7 +4,7 @@ Generate ambient noise while you write in Obsidian. Pick a texture, adjust the f
 
 [428LAB](https://428lab.fun) · Audio adapted from [Airwindows](https://github.com/airwindows/airwindows) · MIT
 
-<img src="images/focus.png" width="300" alt="One minute focus session with smooth noise"> <img src="images/ending.png" width="300" alt="Retake or take a break after the timer expires">
+<img src="images/focus.png" width="300" alt="One minute focus session with smooth noise"> <img src="images/ending.png" width="300" alt="Take a break after the timer expires">
 
 *Panel previews in a dark browser test theme. Your Obsidian theme controls the typography and colors.*
 
@@ -29,7 +29,7 @@ Generate ambient noise while you write in Obsidian. Pick a texture, adjust the f
 - **Pulse** gradually increases amplitude modulation from 0 to 42 Hz over two minutes and holds there. The indicator follows slow pulses and becomes steady at 2 Hz.
 - **Crunch** crossfades to algorithm 3 over 15 seconds with the same filter.
 
-**Retake** repeats your session. **Take a break** fades out over three seconds without starting another timer.
+**retake** starts a session or resets the countdown without interrupting playback. At zero, the button turns green and changes to **take a break**. **Take a break** fades out over three seconds without starting another timer.
 
 The timer follows audio playback. If your device suspends audio, the countdown can pause too. Closing the panel stops the generator.
 

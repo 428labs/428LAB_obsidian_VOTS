@@ -30,23 +30,18 @@ class FocusView extends ItemView {
       el.onclick = fn;
       return el;
     };
-    add(root, "div", "vos-title", "VOICE OF THE STARSHIP");
+    const header = add(root, "div", "vos-header");
+    add(header, "div", "vos-title", "VOICE OF THE STARSHIP");
+    const credits = add(header, "div", "vos-credits");
+    add(credits, "span", "", "428LAB");
+    add(credits, "span", "", "powered by airwindows");
     const status = add(root, "div", "vos-status");
     this.dot = add(status, "span", "vos-dot");
-    this.label = add(status, "span", "vos-state", "STOPPED");
-    const transport = add(root, "div", "vos-transport");
-    this.play = button(transport, "▶ START", () =>
-      this.run(() => this.start()),
-    );
-    this.stopBtn = button(transport, "■ STOP", () =>
-      this.run(() => this.stop(0.25)),
-    );
+    this.label = add(status, "span", "vos-state", "stopped");
     for (const [key, name, max, step, format] of [
-      ["volume", "Volume", 1, 0.01, (v) => Math.round(v * 100) + "%"],
-      ["filter", "Filter", 1, 0.001, (v) => v.toFixed(3)],
       [
         "algorithm",
-        "Algorithm",
+        "algorithm",
         16,
         1,
         (n) =>
@@ -62,6 +57,8 @@ class FocusView extends ItemView {
                   ? "smooth"
                   : "artifacted"),
       ],
+      ["filter", "filter", 1, 0.001, (v) => v.toFixed(3)],
+      ["volume", "volume", 1, 0.01, (v) => Math.round(v * 100) + "%"],
     ]) {
       const box = add(root, "label", "vos-control");
       const row = add(box, "div", "vos-row");
@@ -91,13 +88,14 @@ class FocusView extends ItemView {
     }
     const panel = add(root, "div", "vos-focus");
     const time = add(panel, "div", "vos-row");
-    add(time, "span", "", "TIMER");
+    add(time, "span", "", "timer");
+    time.appendChild(status);
     this.clock = add(time, "span", "vos-clock");
     this.choices = [];
     const choices = (key, values) => {
       const row = add(panel, "div", "vos-choices");
       for (const value of values) {
-        const el = button(row, String(value), () => {
+        const el = button(row, String(value).toLowerCase(), () => {
           this.s[key] = value;
           this.owner.saveSoon();
           this.paint();
@@ -106,21 +104,22 @@ class FocusView extends ItemView {
       }
     };
     choices("minutes", minutes);
-    add(panel, "div", "vos-caption", "ENDING");
+    add(panel, "div", "vos-caption", "ending");
     choices("ending", endings);
-    this.actions = add(panel, "div", "vos-actions");
-    this.retake = button(this.actions, "RETAKE", () =>
-      this.run(async () => {
-        await this.stop(0.25);
-        await this.start();
+    const transport = add(root, "div", "vos-transport");
+    this.play = button(transport, "▶ start", () =>
+      this.run(() => this.start()),
+    );
+    this.stopBtn = button(transport, "■ stop", () =>
+      this.run(() => this.stop(0.25)),
+    );
+    this.action = button(root, "retake", () =>
+      this.run(() => {
+        if (!this.running) return this.start();
+        if (this.ctx.currentTime >= this.until) return this.stop(3);
+        this.resetTimer();
       }),
     );
-    this.breakBtn = button(this.actions, "TAKE A BREAK", () =>
-      this.run(() => this.stop(3)),
-    );
-    const footer = add(root, "div", "vos-footer");
-    add(footer, "span", "", "428LAB");
-    add(footer, "span", "", "powered by airwindows");
     this.paint();
   }
   async run(fn) {
@@ -169,13 +168,17 @@ class FocusView extends ItemView {
       this.alt = source({ algorithm: 3, filter: this.s.filter }, 1);
     await Promise.all([this.voice.start(), this.alt?.start()]);
     if (ctx !== this.ctx || this.closed) return;
-    this.until = this.s.minutes
-      ? ctx.currentTime + 60 * this.s.minutes
-      : Infinity;
-    mix.port.postMessage({ mode: this.s.ending, until: this.until });
+    this.resetTimer();
     this.master.gain.setTargetAtTime(this.s.volume, ctx.currentTime, 0.025);
     this.running = true;
     if (this.s.minutes) this.timer = setInterval(() => this.paint(), 100);
+  }
+  resetTimer() {
+    const ctx = this.ctx;
+    this.until = this.s.minutes
+      ? ctx.currentTime + 60 * this.s.minutes
+      : Infinity;
+    this.mix.port.postMessage({ mode: this.s.ending, until: this.until });
   }
   async stop(seconds) {
     clearInterval(this.timer);
@@ -202,7 +205,7 @@ class FocusView extends ItemView {
     const t = on ? this.ctx.currentTime - this.until : -Infinity;
     const ended = t >= 0;
     const faded = ended && this.s.ending === "FADE" && t >= 15;
-    this.label.textContent = faded ? "SILENT" : on ? "RUNNING" : "STOPPED";
+    this.label.textContent = faded ? "silent" : on ? "running" : "stopped";
     this.dot.classList.toggle("is-on", on && !faded);
     let brightness = 1;
     if (ended && this.s.ending === "PULSE") {
@@ -223,7 +226,9 @@ class FocusView extends ItemView {
       el.disabled = on || this.busy || (key === "ending" && !this.s.minutes);
       el.setAttribute("aria-pressed", String(this.s[key] === value));
     }
-    this.actions.hidden = !ended;
+    this.action.textContent = ended ? "take a break" : "retake";
+    this.action.classList.toggle("is-break", ended);
+    this.action.disabled = !!this.busy;
     if (
       ended &&
       (faded ||
@@ -231,7 +236,6 @@ class FocusView extends ItemView {
         (this.s.ending === "PULSE" && t >= 44))
     )
       clearInterval(this.timer);
-    this.retake.disabled = this.breakBtn.disabled = !!this.busy;
     if (ended && t >= 15 && this.voice && this.s.ending !== "PULSE") {
       void this.voice.dispose();
       this.voice = null;
